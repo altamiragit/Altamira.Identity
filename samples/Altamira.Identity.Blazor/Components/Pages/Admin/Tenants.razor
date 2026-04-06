@@ -1,0 +1,83 @@
+@page "/admin/tenants"
+@attribute [Authorize(Policy = "SuperAdmin")]
+@inject IdentityApiClient Api
+
+<PageTitle>Manage Tenants</PageTitle>
+
+<h1>Tenants</h1>
+
+@if (_loading)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <table class="table mb-4">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Slug</th>
+                <th>Active</th>
+                <th>Provisioned</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (_tenants is not null)
+            {
+                @foreach (var t in _tenants)
+                {
+                    <tr>
+                        <td>@t.Name</td>
+                        <td>@t.Slug</td>
+                        <td>@t.IsActive</td>
+                        <td>@t.ProvisionedAt.ToString("g")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    <h3>Provision New Tenant</h3>
+    <div class="row g-2 align-items-end mb-3">
+        <div class="col-auto">
+            <label class="form-label">Name</label>
+            <input class="form-control" @bind="_newName" />
+        </div>
+        <div class="col-auto">
+            <label class="form-label">Slug</label>
+            <input class="form-control" @bind="_newSlug" />
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary" @onclick="CreateTenant">Create</button>
+        </div>
+    </div>
+
+    @if (_message is not null)
+    {
+        <div class="alert alert-info">@_message</div>
+    }
+}
+
+@code {
+    private List<Altamira.Identity.Application.DTOs.TenantDto>? _tenants;
+    private bool _loading = true;
+    private string _newName = "";
+    private string _newSlug = "";
+    private string? _message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _tenants = await Api.GetTenantsAsync();
+        _loading = false;
+    }
+
+    private async Task CreateTenant()
+    {
+        if (string.IsNullOrWhiteSpace(_newName) || string.IsNullOrWhiteSpace(_newSlug)) return;
+        var tenant = await Api.CreateTenantAsync(_newName, _newSlug);
+        _message = $"Tenant '{tenant?.Name}' created.";
+        _tenants = await Api.GetTenantsAsync();
+        _newName = "";
+        _newSlug = "";
+    }
+}

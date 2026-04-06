@@ -1,0 +1,18 @@
+@page "/"
+
+<PageTitle>Altamira Identity</PageTitle>
+
+<h1>Welcome to Altamira Identity</h1>
+
+<p class="lead">A production-ready, plug-and-play multi-tenant identity system for SaaS applications.</p>
+
+<AuthorizeView>
+    <Authorized>
+        <p>You are signed in. <a href="dashboard">Go to Dashboard</a></p>
+    </Authorized>
+    <NotAuthorized>
+        <p>
+            <a class="btn btn-primary" href="MicrosoftIdentity/Account/SignIn">Sign in with Microsoft</a>
+        </p>
+    </NotAuthorized>
+</AuthorizeView>

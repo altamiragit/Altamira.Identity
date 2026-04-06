@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Altamira.Identity.Maui.ViewModels"
+             x:Class="Altamira.Identity.Maui.Pages.DashboardPage"
+             x:DataType="vm:DashboardViewModel"
+             Title="Dashboard">
+    <VerticalStackLayout Spacing="15" Padding="30">
+        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}" />
+
+        <Label Text="{Binding User.DisplayName, StringFormat='Welcome, {0}'}"
+               FontSize="24"
+               FontAttributes="Bold" />
+
+        <Label Text="{Binding User.Email, StringFormat='Email: {0}'}" />
+        <Label Text="{Binding User.TenantName, StringFormat='Tenant: {0}'}" />
+        <Label Text="{Binding User.LastLoginAt, StringFormat='Last Login: {0:g}'}" />
+
+        <Label Text="{Binding ErrorMessage}"
+               TextColor="Red"
+               IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotNullConverter}}" />
+
+        <Button Text="Sign Out"
+                Command="{Binding Path=BindingContext.LogoutCommand, Source={x:Reference This}}"
+                HorizontalOptions="Center"
+                BackgroundColor="Gray"
+                TextColor="White" />
+    </VerticalStackLayout>
+</ContentPage>

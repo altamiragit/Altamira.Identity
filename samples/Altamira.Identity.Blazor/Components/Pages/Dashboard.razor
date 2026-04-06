@@ -1,0 +1,53 @@
+@page "/dashboard"
+@attribute [Authorize]
+@inject IdentityApiClient Api
+@inject IdentityStateProvider State
+
+<PageTitle>Dashboard</PageTitle>
+
+<h1>Dashboard</h1>
+
+@if (_loading)
+{
+    <p>Loading...</p>
+}
+else if (_user is not null)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">Welcome, @_user.DisplayName</h5>
+            <p><strong>Email:</strong> @_user.Email</p>
+            <p><strong>Tenant:</strong> @_user.TenantName</p>
+            <p><strong>Roles:</strong> @string.Join(", ", _user.Roles)</p>
+            <p><strong>Last Login:</strong> @(_user.LastLoginAt?.ToString("g") ?? "N/A")</p>
+        </div>
+    </div>
+}
+else if (_error is not null)
+{
+    <div class="alert alert-danger">@_error</div>
+}
+
+@code {
+    private Altamira.Identity.Application.DTOs.UserDto? _user;
+    private bool _loading = true;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _user = await Api.GetCurrentUserAsync();
+            State.CurrentUser = _user;
+            State.IsLoaded = true;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Failed to load user: {ex.Message}";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

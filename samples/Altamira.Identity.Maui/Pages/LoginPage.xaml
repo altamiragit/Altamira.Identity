@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Altamira.Identity.Maui.ViewModels"
+             x:Class="Altamira.Identity.Maui.Pages.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Title="Sign In">
+    <VerticalStackLayout Spacing="25" Padding="30" VerticalOptions="Center">
+        <Label Text="Altamira Identity"
+               FontSize="32"
+               FontAttributes="Bold"
+               HorizontalOptions="Center" />
+
+        <Label Text="Multi-tenant identity for SaaS"
+               FontSize="16"
+               HorizontalOptions="Center"
+               TextColor="Gray" />
+
+        <Button Text="Sign in with Microsoft"
+                Command="{Binding LoginCommand}"
+                HorizontalOptions="Center"
+                BackgroundColor="#0078D4"
+                TextColor="White"
+                Padding="20,10" />
+
+        <Label Text="{Binding ErrorMessage}"
+               TextColor="Red"
+               IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotNullConverter}}"
+               HorizontalOptions="Center" />
+    </VerticalStackLayout>
+</ContentPage>

@@ -1,0 +1,66 @@
+@page "/admin/users"
+@attribute [Authorize(Policy = "TenantAdmin")]
+@inject IdentityApiClient Api
+@inject IdentityStateProvider State
+
+<PageTitle>Manage Users</PageTitle>
+
+<h1>Tenant Users</h1>
+
+@if (_loading)
+{
+    <p>Loading...</p>
+}
+else if (_users is not null)
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Roles</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in _users)
+            {
+                <tr>
+                    <td>@user.DisplayName</td>
+                    <td>@user.Email</td>
+                    <td>@string.Join(", ", user.Roles)</td>
+                    <td>
+                        <select @bind="_selectedRole" class="form-select d-inline-block w-auto">
+                            <option value="User">User</option>
+                            <option value="TenantAdmin">TenantAdmin</option>
+                        </select>
+                        <button class="btn btn-sm btn-primary" @onclick="() => AssignRole(user.Id)">Assign</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Altamira.Identity.Application.DTOs.UserDto>? _users;
+    private bool _loading = true;
+    private string _selectedRole = "User";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (State.CurrentUser is not null)
+        {
+            _users = await Api.GetTenantUsersAsync(State.CurrentUser.TenantId);
+        }
+        _loading = false;
+    }
+
+    private async Task AssignRole(Guid userId)
+    {
+        if (State.CurrentUser is null) return;
+        var role = Enum.Parse<Altamira.Identity.Core.Entities.RoleType>(_selectedRole);
+        await Api.AssignRoleAsync(State.CurrentUser.TenantId, userId, role);
+        _users = await Api.GetTenantUsersAsync(State.CurrentUser.TenantId);
+    }
+}
